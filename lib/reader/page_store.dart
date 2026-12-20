@@ -134,7 +134,7 @@ class PageStore {
     final w = raw.width, h = raw.height;
     final bd = await raw.toByteData(format: ui.ImageByteFormat.rawRgba);
     raw.dispose();
-    if (bd == null) throw const BookException('Rendu de la page impossible');
+    if (bd == null) throw const BookException(BookError.render);
 
     final forced = _overrides[index];
     final job = PageJob(

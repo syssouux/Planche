@@ -48,7 +48,7 @@ public class CbrPlugin implements FlutterPlugin, MethodChannel.MethodCallHandler
         final String archive = call.argument("archive");
         final String dest = call.argument("dest");
         if (archive == null || dest == null) {
-            result.error("args", "Arguments manquants", null);
+            result.error("args", "Missing arguments", null);
             return;
         }
         executor.execute(() -> {
@@ -56,7 +56,7 @@ public class CbrPlugin implements FlutterPlugin, MethodChannel.MethodCallHandler
                 extract(new File(archive), new File(dest));
                 main.post(() -> result.success(null));
             } catch (UnsupportedRarEncryptedException e) {
-                main.post(() -> result.error("encrypted", "Archive RAR chiffrée", null));
+                main.post(() -> result.error("encrypted", "Encrypted RAR archive", null));
             } catch (Throwable e) {
                 final String msg = e.getClass().getSimpleName() + (e.getMessage() != null ? " : " + e.getMessage() : "");
                 main.post(() -> result.error("rar", msg, null));
@@ -66,7 +66,7 @@ public class CbrPlugin implements FlutterPlugin, MethodChannel.MethodCallHandler
 
     /** Extrait les images en conservant les chemins relatifs (sans sortir du dossier cible). */
     static void extract(File archiveFile, File dest) throws Exception {
-        if (!dest.exists() && !dest.mkdirs()) throw new IOException("Dossier impossible à créer : " + dest);
+        if (!dest.exists() && !dest.mkdirs()) throw new IOException("Cannot create folder: " + dest);
         final String root = dest.getCanonicalPath() + File.separator;
         try (Archive arc = new Archive(archiveFile)) {
             for (FileHeader h : arc.getFileHeaders()) {
@@ -77,7 +77,7 @@ public class CbrPlugin implements FlutterPlugin, MethodChannel.MethodCallHandler
                 if (!out.getCanonicalPath().startsWith(root)) continue;
                 final File parent = out.getParentFile();
                 if (parent != null && !parent.exists() && !parent.mkdirs()) {
-                    throw new IOException("Dossier impossible à créer : " + parent);
+                    throw new IOException("Cannot create folder: " + parent);
                 }
                 try (OutputStream os = new BufferedOutputStream(new FileOutputStream(out))) {
                     arc.extractFile(h, os);

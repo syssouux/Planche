@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,6 +41,7 @@ class Prefs extends ChangeNotifier {
   static const detectorVersion = 2;
 
   // clés
+  static const kLanguage = 'language';
   static const kRtl = 'rtl';
   static const kOrientation = 'orientation';
   static const kPair = 'pair';
@@ -81,6 +83,14 @@ class Prefs extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  // --- langue de l'interface : 0 = celle du téléphone, 1 = anglais, 2 = français
+  int get language => _i(kLanguage, 0);
+  Locale? get locale => switch (language) {
+        1 => const Locale('en'),
+        2 => const Locale('fr'),
+        _ => null,
+      };
 
   // --- lecture
   bool get rightToLeft => _b(kRtl, false);

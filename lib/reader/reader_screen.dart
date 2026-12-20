@@ -10,6 +10,7 @@ import '../app/library.dart';
 import '../app/prefs.dart';
 import '../app/ui.dart';
 import '../book/book.dart';
+import '../l10n/l10n.dart';
 import '../panels/panel_detector.dart';
 import '../panels/steps.dart';
 import '../screens/settings_screen.dart';
@@ -101,7 +102,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<void> _open() async {
     if (!mounted) return;
-    setState(() => _status = 'Ouverture…');
+    setState(() => _status = context.t.opening);
     try {
       final book = await Books.open(widget.item.path, cacheDir: Library.instance.cacheDir);
       if (!mounted) {
@@ -116,7 +117,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       _goTo(start, panel: pos?.panel ?? -1);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _status = e is BookException ? e.message : 'Ouverture impossible : $e');
+      setState(() => _status = e is BookException ? bookErrorText(context.t, e) : context.t.openFailed('$e'));
     }
   }
 
@@ -150,7 +151,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final wanted = _pageIndex;
     _loadingTimer?.cancel();
     _loadingTimer = Timer(const Duration(milliseconds: 250), () {
-      if (mounted && token == _loadToken) setState(() => _status = 'Page ${wanted + 1}…');
+      if (mounted && token == _loadToken) setState(() => _status = context.t.loadingPage(wanted + 1));
     });
     store.get(wanted).then((data) {
       if (!mounted || token != _loadToken || !identical(store, _store)) return;
@@ -169,7 +170,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       setState(() {
         _page = null;
         _steps = const [];
-        _status = 'Page ${wanted + 1} illisible\n$e';
+        _status = context.t.pageUnreadable(wanted + 1, errorText(context.t, e));
       });
     });
   }
@@ -219,7 +220,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     } else if (_pageIndex < _pageCount - 1) {
       _goTo(_pageIndex + 1);
     } else if (_pageCount > 0) {
-      _flashStatus('Fin');
+      _flashStatus(context.t.endOfBook);
     }
   }
 
@@ -233,7 +234,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     } else if (_pageIndex > 0) {
       _goTo(_pageIndex - 1, target: _Target.last);
     } else if (_pageCount > 0) {
-      _flashStatus('Début');
+      _flashStatus(context.t.startOfBook);
     }
   }
 
@@ -423,17 +424,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final res = await showInstantDialog<int>(
       context,
       (ctx) => AlertDialog(
-        title: const Text('Aller à la page'),
+        title: Text(ctx.t.goToPage),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           keyboardType: TextInputType.number,
-          decoration: InputDecoration(helperText: '1 à $_pageCount'),
+          decoration: InputDecoration(helperText: ctx.t.pageRange(_pageCount)),
           onSubmitted: (t) => Navigator.of(ctx).pop(int.tryParse(t.trim())),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Annuler')),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(int.tryParse(ctrl.text.trim())), child: const Text('Aller')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(ctx.t.cancel)),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(int.tryParse(ctrl.text.trim())), child: Text(ctx.t.go)),
         ],
       ),
     );
@@ -459,6 +460,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Widget _buildMenu() {
+    final t = context.t;
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -475,27 +477,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: ink)),
           const SizedBox(height: 8),
           ButtonRow([
-            InkButton('‹ Page', _pageIndex > 0 ? () => _goToFromMenu(_pageIndex - 1) : null),
-            InkButton(_pageCount > 0 ? 'Page ${_pageIndex + 1} / $_pageCount' : 'Page', _askPage),
-            InkButton('Page ›', _pageIndex < _pageCount - 1 ? () => _goToFromMenu(_pageIndex + 1) : null),
+            InkButton(t.prevPage, _pageIndex > 0 ? () => _goToFromMenu(_pageIndex - 1) : null),
+            InkButton(_pageCount > 0 ? t.pageOf(_pageIndex + 1, _pageCount) : t.page, _askPage),
+            InkButton(t.nextPage, _pageIndex < _pageCount - 1 ? () => _goToFromMenu(_pageIndex + 1) : null),
           ]),
           const SizedBox(height: 8),
           ButtonRow([
-            InkButton(_pageMode ? 'Mode : page' : 'Mode : cases', _toggleMode),
-            InkButton('Vue d\'ensemble', _page == null ? null : _onLongPress),
-            InkButton(_isWholeOverride ? 'Re-détecter' : 'Page entière ici', _page == null ? null : _toggleWhole),
+            InkButton(_pageMode ? t.modePage : t.modePanels, _toggleMode),
+            InkButton(t.overview, _page == null ? null : _onLongPress),
+            InkButton(_isWholeOverride ? t.detectAgain : t.wholePageHere, _page == null ? null : _toggleWhole),
           ]),
           const SizedBox(height: 8),
           ButtonRow([
-            InkButton('Réglages', _openSettings),
-            InkButton('Rafraîchir', () {
+            InkButton(t.settings, _openSettings),
+            InkButton(t.refreshScreen, () {
               setState(() {
                 _menu = false;
                 _forceFlash = true;
                 _onScreenChanged();
               });
             }),
-            InkButton('Fermer', () => Navigator.of(context).pop()),
+            InkButton(t.close, () => Navigator.of(context).pop()),
           ]),
         ],
       ),
@@ -510,7 +512,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   String? _progressText() {
     final d = _page;
     if (d == null) return null;
-    if (_overview) return 'Page ${_pageIndex + 1} / $_pageCount · ${d.panels.length} cases · touchez une case';
+    if (_overview) return context.t.overviewHint(_pageIndex + 1, _pageCount, d.panels.length);
     if (!prefs.showProgress) return null;
     var cases = '';
     if (_stepIndex < _steps.length) {

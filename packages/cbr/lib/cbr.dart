@@ -22,7 +22,7 @@ class Cbr {
     } on PlatformException catch (e) {
       throw CbrException(e.code, e.message ?? e.code);
     } on MissingPluginException {
-      throw const CbrException('absent', 'lecture CBR indisponible sur cette plateforme');
+      throw const CbrException('absent', 'CBR reading is not available on this platform');
     }
   }
 }

@@ -53,9 +53,8 @@ class Library {
     instance = Library._(base, cache, support);
   }
 
-  String get locationHint => Platform.isIOS
-      ? 'App Fichiers › Sur mon iPhone › Planche'
-      : dir.path.replaceFirst(RegExp(r'^/storage/emulated/0/'), '');
+  /// Chemin du dossier, tel qu'on le voit depuis un ordinateur (Android).
+  String get androidLocation => dir.path.replaceFirst(RegExp(r'^/storage/emulated/0/'), '');
 
   Future<List<LibraryItem>> list() async {
     final items = <LibraryItem>[];

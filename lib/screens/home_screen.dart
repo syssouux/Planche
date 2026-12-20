@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../app/library.dart';
 import '../app/prefs.dart';
 import '../app/ui.dart';
+import '../l10n/l10n.dart';
 import '../reader/reader_screen.dart';
 import 'settings_screen.dart';
 
@@ -39,11 +42,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _importFile() async {
     final f = await FilePicker.pickFile(type: FileType.any);
     if (f == null || !mounted) return;
-    setState(() => _busy = 'Import de « ${f.name} »…');
+    setState(() => _busy = context.t.importingFile(f.name));
     try {
       await Library.instance.importFile(f);
     } catch (e) {
-      if (mounted) _message('Import impossible : $e');
+      if (mounted) _message(context.t.importFailed('$e'));
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -53,11 +56,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _importImages() async {
     final files = await FilePicker.pickFiles(type: FileType.image);
     if (files.isEmpty || !mounted) return;
-    setState(() => _busy = 'Import de ${files.length} images…');
+    setState(() => _busy = context.t.importingImages(files.length));
     try {
       await Library.instance.importImages(files);
     } catch (e) {
-      if (mounted) _message('Import impossible : $e');
+      if (mounted) _message(context.t.importFailed('$e'));
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -74,10 +77,10 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       (ctx) => AlertDialog(
         title: Text(item.title),
-        content: const Text('Supprimer ce livre de la bibliothèque ? Le fichier sera effacé de l\'appareil.'),
+        content: Text(ctx.t.deleteBookQuestion),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Annuler')),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Supprimer')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(ctx.t.cancel)),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(ctx.t.delete)),
         ],
       ),
     );
@@ -85,33 +88,34 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       await Library.instance.delete(item);
     } catch (e) {
-      if (mounted) _message('Suppression impossible : $e');
+      if (mounted) _message(context.t.deleteFailed('$e'));
     }
     await _refresh();
   }
 
   String _subtitle(LibraryItem item) {
+    final t = context.t;
     final pos = Prefs.instance.position(item.key);
-    final kind = item.isDir ? 'dossier' : item.name.substring(item.name.lastIndexOf('.') + 1).toUpperCase();
-    if (pos == null || pos.pages == 0) return '$kind · pas encore ouvert';
-    final d = DateTime.fromMillisecondsSinceEpoch(pos.opened);
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '$kind · page ${pos.page + 1} / ${pos.pages} · ${two(d.day)}/${two(d.month)}/${d.year}';
+    final kind = item.isDir ? t.kindFolder : item.name.substring(item.name.lastIndexOf('.') + 1).toUpperCase();
+    if (pos == null || pos.pages == 0) return t.notOpenedYet(kind);
+    final date = MaterialLocalizations.of(context).formatShortDate(DateTime.fromMillisecondsSinceEpoch(pos.opened));
+    return t.bookProgress(kind, pos.page + 1, pos.pages, date);
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Planche', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            tooltip: 'Actualiser',
+            tooltip: t.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: _refresh,
           ),
           IconButton(
-            tooltip: 'Réglages',
+            tooltip: t.settings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => Navigator.of(context).push(instantRoute<void>(const SettingsScreen())),
           ),
@@ -125,8 +129,8 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ButtonRow([
-                InkButton('Importer un fichier', _busy == null ? _importFile : null),
-                InkButton('Importer des images', _busy == null ? _importImages : null),
+                InkButton(t.importFile, _busy == null ? _importFile : null),
+                InkButton(t.importImages, _busy == null ? _importImages : null),
               ]),
               if (_busy != null)
                 Padding(
@@ -140,19 +144,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     ? ListView(
                         padding: const EdgeInsets.only(top: 16),
                         children: [
-                          const Text(
-                            'Aucun livre pour l\'instant.\n\n'
-                            'PDF, CBZ, CBR, EPUB d\'images ou dossier d\'images : importez-les avec '
-                            'les boutons ci-dessus, ou copiez-les directement dans le dossier de '
-                            'la bibliothèque :',
-                            style: TextStyle(fontSize: 15, color: ink),
-                          ),
+                          Text(t.emptyLibrary, style: const TextStyle(fontSize: 15, color: ink)),
                           const SizedBox(height: 8),
-                          SelectableText(Library.instance.locationHint,
+                          SelectableText(Platform.isIOS ? t.locationIos : Library.instance.androidLocation,
                               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ink)),
                           const SizedBox(height: 12),
-                          const Text('Les cases sont détectées automatiquement à la lecture.',
-                              style: TextStyle(fontSize: 15, color: ink)),
+                          Text(t.panelsDetectedAuto, style: const TextStyle(fontSize: 15, color: ink)),
                         ],
                       )
                     : ListView.separated(

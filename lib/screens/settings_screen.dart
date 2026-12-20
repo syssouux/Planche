@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app/library.dart';
 import '../app/prefs.dart';
 import '../app/ui.dart';
+import '../l10n/l10n.dart';
 
 /// Réglages ; chaque changement est enregistré aussitôt.
 class SettingsScreen extends StatefulWidget {
@@ -75,7 +76,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('$label : ${fmt(shown.round())}', style: const TextStyle(fontSize: 16, color: ink)),
+          Text(context.t.settingValue(label, fmt(shown.round())), style: const TextStyle(fontSize: 16, color: ink)),
           Slider(
             value: shown,
             min: lo.toDouble(),
@@ -99,7 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (await rar.exists()) await rar.delete(recursive: true);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Pages forcées en entier oubliées, archives CBR à réextraire.')),
+      SnackBar(content: Text(context.t.cacheCleared)),
     );
   }
 
@@ -107,10 +108,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final ok = await showInstantDialog<bool>(
       context,
       (ctx) => AlertDialog(
-        content: const Text('Revenir aux réglages par défaut ?'),
+        content: Text(ctx.t.resetQuestion),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Non')),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Oui')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(ctx.t.no)),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(ctx.t.yes)),
         ],
       ),
     );
@@ -122,58 +123,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t;
+    String pct(int v) => '$v %';
+    String tenths(int v) => (v / 10).toStringAsFixed(1);
     return Scaffold(
-      appBar: AppBar(title: const Text('Réglages')),
+      appBar: AppBar(title: Text(t.settings)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
-          _section('Lecture'),
-          _choice<bool>('Sens de lecture', prefs.rightToLeft, const {false: 'Gauche → droite', true: 'Manga'},
+          _section(t.sectionReading),
+          _choice<int>(t.language, prefs.language, {0: t.languageAuto, 1: 'English', 2: 'Français'},
+              (v) => _setInt(Prefs.kLanguage, v)),
+          _choice<bool>(t.readingDirection, prefs.rightToLeft, {false: t.leftToRight, true: t.manga},
               (v) => _setBool(Prefs.kRtl, v)),
-          _choice<int>('Orientation', prefs.orientation, const {0: 'Auto', 1: 'Portrait', 2: 'Paysage'},
+          _choice<int>(t.orientation, prefs.orientation, {0: t.orientationAuto, 1: t.portrait, 2: t.landscape},
               (v) => _setInt(Prefs.kOrientation, v)),
-          _switch('Paysage : 2 cases côte à côte', Prefs.kPair, prefs.pairInLandscape),
-          _switch('… sauf les cases larges (appairage intelligent)', Prefs.kSmartPair, prefs.smartPairing),
-          _switch('Masquer les morceaux des cases voisines', Prefs.kHideNeighbors, prefs.hideNeighbors),
-          _switch('Montrer la page entière avant ses cases', Prefs.kPreview, prefs.pagePreview),
-          _switch('Afficher la progression', Prefs.kProgress, prefs.showProgress),
-          _switch('Inverser les zones de tap', Prefs.kTapInvert, prefs.tapInvert),
-          if (Platform.isAndroid) _switch('Touches de volume pour tourner', Prefs.kVolume, prefs.volumeKeys),
-          if (Platform.isAndroid) _switch('Inverser les touches de volume', Prefs.kVolumeInvert, prefs.volumeInvert),
-          _section('Écran couleur e-ink'),
-          _slider('Saturation', Prefs.kSaturation, prefs.saturationPct, 0, 250, (v) => '$v %'),
-          _slider('Contraste', Prefs.kContrast, prefs.contrastPct, 50, 200, (v) => '$v %'),
-          _slider('Éclaircissement des tons moyens', Prefs.kLighten, prefs.lightenPct, 0, 50, (v) => '$v'),
-          _switch('Fond noir autour des cases', Prefs.kBlackBg, prefs.blackBackground),
-          _slider('Flash anti-rémanence', Prefs.kRefresh, prefs.refreshEvery, 0, 20,
-              (v) => v == 0 ? 'jamais' : 'tous les $v écrans'),
-          _choice<bool>('Couleur du flash', prefs.flashBlack, const {false: 'Blanc', true: 'Noir'},
+          _switch(t.pairInLandscape, Prefs.kPair, prefs.pairInLandscape),
+          _switch(t.smartPairing, Prefs.kSmartPair, prefs.smartPairing),
+          _switch(t.hideNeighbors, Prefs.kHideNeighbors, prefs.hideNeighbors),
+          _switch(t.pagePreview, Prefs.kPreview, prefs.pagePreview),
+          _switch(t.showProgress, Prefs.kProgress, prefs.showProgress),
+          _switch(t.tapInvert, Prefs.kTapInvert, prefs.tapInvert),
+          if (Platform.isAndroid) _switch(t.volumeKeys, Prefs.kVolume, prefs.volumeKeys),
+          if (Platform.isAndroid) _switch(t.volumeInvert, Prefs.kVolumeInvert, prefs.volumeInvert),
+          _section(t.sectionEink),
+          _slider(t.saturation, Prefs.kSaturation, prefs.saturationPct, 0, 250, pct),
+          _slider(t.contrast, Prefs.kContrast, prefs.contrastPct, 50, 200, pct),
+          _slider(t.lighten, Prefs.kLighten, prefs.lightenPct, 0, 50, (v) => '$v'),
+          _switch(t.blackBackground, Prefs.kBlackBg, prefs.blackBackground),
+          _slider(t.flash, Prefs.kRefresh, prefs.refreshEvery, 0, 20, (v) => v == 0 ? t.flashNever : t.flashEvery(v)),
+          _choice<bool>(t.flashColor, prefs.flashBlack, {false: t.white, true: t.black},
               (v) => _setBool(Prefs.kFlashBlack, v)),
-          _hint('Saturation 0 % = noir et blanc. Sur Kaleido, 140–180 % redonne des aplats lisibles. '
-              'Mettez 100 % / 100 % / 0 sur un écran classique. Le flash noir nettoie mieux la '
-              'rémanence, le blanc est plus doux à l\'œil.'),
-          _section('Détection des cases'),
-          _slider('Tolérance de la couleur de gouttière', Prefs.kTolerance, prefs.bgTolerance, 10, 100, (v) => '$v'),
-          _slider('Taille minimale d\'une case', Prefs.kMinPanel, prefs.minPanelPermil, 3, 60,
-              (v) => '${(v / 10).toStringAsFixed(1)} % de la page'),
-          _slider('Marge autour des cases', Prefs.kMargin, prefs.marginPermil, 0, 30,
-              (v) => '${(v / 10).toStringAsFixed(1)} %'),
-          _switch('Séparer les cases jointives (filet noir commun)', Prefs.kShared, prefs.sharedBorders),
-          _hint('Tolérance plus haute si le papier scanné est jauni ou bruité ; plus basse si des ciels '
-              'pâles fuient dans la gouttière.'),
+          _hint(t.einkHint),
+          _section(t.sectionDetection),
+          _slider(t.tolerance, Prefs.kTolerance, prefs.bgTolerance, 10, 100, (v) => '$v'),
+          _slider(t.minPanel, Prefs.kMinPanel, prefs.minPanelPermil, 3, 60, (v) => t.percentOfPage(tenths(v))),
+          _slider(t.margin, Prefs.kMargin, prefs.marginPermil, 0, 30, (v) => '${tenths(v)} %'),
+          _switch(t.sharedBorders, Prefs.kShared, prefs.sharedBorders),
+          _hint(t.detectionHint),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: ButtonRow([
-              InkButton('Vider le cache', _clearCache),
-              InkButton('Valeurs par défaut', _reset),
+              InkButton(t.clearCache, _clearCache),
+              InkButton(t.defaults, _reset),
             ]),
           ),
-          _section('Aide'),
-          _hint('Tap à droite, balayage vers la gauche ou volume bas : écran suivant. '
-              'Tap à gauche : précédent. Tap au centre : menu. '
-              'Appui long : vue d\'ensemble de la page, touchez une case pour y aller. '
-              'Une page mal découpée : menu › « Page entière ici ». '
-              'Appui long sur un livre de l\'accueil : le supprimer.'),
+          _section(t.sectionHelp),
+          _hint(t.helpText),
         ],
       ),
     );

@@ -17,7 +17,7 @@ public class CbrPlugin: NSObject, FlutterPlugin {
     guard let args = call.arguments as? [String: Any],
           let archivePath = args["archive"] as? String,
           let dest = args["dest"] as? String else {
-      result(FlutterError(code: "args", message: "Arguments manquants", details: nil))
+      result(FlutterError(code: "args", message: "Missing arguments", details: nil))
       return
     }
     DispatchQueue.global(qos: .userInitiated).async {

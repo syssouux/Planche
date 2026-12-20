@@ -29,7 +29,7 @@ class ZipArchive {
     final raf = File(path).openSync();
     try {
       final len = raf.lengthSync();
-      if (len < 22) throw const FormatException('archive ZIP trop courte');
+      if (len < 22) throw const FormatException('ZIP archive too short');
       final tailLen = math.min(len, 22 + 0xFFFF);
       raf.setPositionSync(len - tailLen);
       final tail = raf.readSync(tailLen);
@@ -40,7 +40,7 @@ class ZipArchive {
           break;
         }
       }
-      if (eocd < 0) throw const FormatException('fin d\'archive ZIP introuvable');
+      if (eocd < 0) throw const FormatException('end of ZIP archive not found');
       final t = ByteData.sublistView(tail);
       var count = t.getUint16(eocd + 10, _le);
       var cdSize = t.getUint32(eocd + 12, _le);
@@ -123,14 +123,14 @@ class ZipArchive {
   }
 
   static Uint8List readEntry(String path, ZipEntry entry) {
-    if (entry.encrypted) throw const FormatException('entrée ZIP chiffrée');
+    if (entry.encrypted) throw const FormatException('encrypted ZIP entry');
     final raf = File(path).openSync();
     try {
       raf.setPositionSync(entry.localHeaderOffset);
       final head = raf.readSync(30);
-      if (head.length < 30) throw const FormatException('entrée ZIP tronquée');
+      if (head.length < 30) throw const FormatException('truncated ZIP entry');
       final h = ByteData.sublistView(head);
-      if (h.getUint32(0, _le) != 0x04034b50) throw const FormatException('en-tête ZIP invalide');
+      if (h.getUint32(0, _le) != 0x04034b50) throw const FormatException('invalid ZIP header');
       final n = h.getUint16(26, _le);
       final x = h.getUint16(28, _le);
       raf.setPositionSync(entry.localHeaderOffset + 30 + n + x);
@@ -142,7 +142,7 @@ class ZipArchive {
           final out = ZLibDecoder(raw: true).convert(data);
           return out is Uint8List ? out : Uint8List.fromList(out);
         default:
-          throw FormatException('compression ZIP ${entry.method} non prise en charge');
+          throw FormatException('unsupported ZIP compression method ${entry.method}');
       }
     } finally {
       raf.closeSync();

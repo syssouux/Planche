@@ -5,7 +5,7 @@
 Planche opens a PDF, CBZ, CBR, image-based EPUB, single image or folder of images, detects the
 panels on each page, and shows them one at a time in portrait and two at a time in landscape. The
 interface is black on white with no animations at all, and boosts colours for colour e-ink screens
-(Kaleido). The app's interface is in French.
+(Kaleido). The interface is in English or French (see [Language](#language)).
 
 Requirements: Flutter 3.38 or newer (Dart 3.10). For iOS: Xcode, CocoaPods and iOS 14 or later.
 
@@ -45,8 +45,8 @@ renders every Android (adaptive and monochrome) and iOS size. The reference draw
 
 ## Using the app
 
-**Library**: books are imported with "Importer un fichier" (import a file) or "Importer des
-images" (import images, which become one book). They can also be copied straight into the app's
+**Library**: books are imported with "Import a file" or "Import images" (the images become one
+book). They can also be copied straight into the app's
 folder:
 
 - **Android**: `Android/data/app.vignettes.vignettes/files/BD`, reachable over USB from a
@@ -70,8 +70,8 @@ Parts of neighbouring panels that show inside a panel's frame (slanted gutter, p
 border, a balloon that spills over) are covered with the gutter colour. This masking can be
 turned off in the settings.
 
-If a page is split badly: menu › "Page entière ici" (whole page here). The choice is remembered
-for that page and undone with "Re-détecter" (detect again). The app reopens a book at the page
+If a page is split badly: menu › "Whole page here". The choice is remembered for that page and
+undone with "Detect again". The app reopens a book at the page
 and panel where reading stopped.
 
 ## Settings for colour e-ink
@@ -79,12 +79,20 @@ and panel where reading stopped.
 - **Saturation** (150 % by default), **contrast** and **midtone lightening**: on Kaleido, colours
   come out dull and dark, and 140–180 % saturation makes flat colours readable. On a regular
   screen, use 100 %, 100 % and 0.
-- **Anti-ghosting flash**: a brief white (or black) screen every N screens (0 = never); "Rafraîchir"
-  (refresh) in the menu triggers it on demand. Black clears ghosting better, white is easier on
+- **Anti-ghosting flash**: a brief white (or black) screen every N screens (0 = never); "Refresh" in
+  the menu triggers it on demand. Black clears ghosting better, white is easier on
   the eyes.
 - **Landscape: two panels side by side**, with smart pairing: a wide panel stays alone rather than
   being shown at half size.
 - **Whole page before its panels**.
+
+## Language
+
+The interface follows the phone's language: French if the phone is set to French, English
+otherwise. Settings › Reading › Language forces one or the other. The strings live in
+`lib/l10n/app_en.arb` and `lib/l10n/app_fr.arb`; the Dart classes are generated from them by
+`flutter pub get` (`flutter gen-l10n`). To add a language, copy `app_en.arb` to
+`app_<code>.arb`, translate it, and add the choice to the Language setting.
 
 ## Panel detection (`lib/panels/panel_detector.dart`)
 
@@ -144,7 +152,8 @@ without it.
 
 ```
 lib/
-  main.dart               e-ink theme, startup
+  main.dart               e-ink theme, language, startup
+  l10n/                   interface strings (English, French)
   app/                    settings, library (import, list, delete), widgets
   book/                   page sources: PDF, ZIP, RAR, images; ZIP reader; natural sort
   panels/                 panel detection, splitting into screens (1 or 2 panels)
@@ -155,3 +164,9 @@ test/                     unit tests (flutter test)
 tool/setup.dart           adjusts the generated android/ and ios/ folders
 tool/icone/               icon generator and reference SVG
 ```
+
+## License
+
+[MIT](LICENSE). The RAR plugin depends on junrar (Android) and UnrarKit (iOS), which contain code
+under the UnRAR licence: it allows extracting RAR archives but not using that code to rebuild a
+RAR compressor.

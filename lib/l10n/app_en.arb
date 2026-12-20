@@ -1,0 +1,240 @@
+{
+  "@@locale": "en",
+  "importFile": "Import a file",
+  "importImages": "Import images",
+  "importingFile": "Importing “{name}”…",
+  "@importingFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importingImages": "Importing {count} images…",
+  "@importingImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importFailed": "Import failed: {error}",
+  "@importFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteBookQuestion": "Remove this book from the library? The file will be deleted from the device.",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "deleteFailed": "Could not delete: {error}",
+  "@deleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "kindFolder": "folder",
+  "notOpenedYet": "{kind} · not opened yet",
+  "@notOpenedYet": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "bookProgress": "{kind} · page {page} / {pages} · {date}",
+  "@bookProgress": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "refresh": "Refresh",
+  "settings": "Settings",
+  "emptyLibrary": "No books yet.\n\nPDF, CBZ, CBR, image EPUB or a folder of images: import them with the buttons above, or copy them straight into the library folder:",
+  "locationIos": "Files app › On My iPhone › Planche",
+  "panelsDetectedAuto": "Panels are detected automatically as you read.",
+  "opening": "Opening…",
+  "openFailed": "Could not open: {error}",
+  "@openFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingPage": "Page {page}…",
+  "@loadingPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "pageUnreadable": "Page {page} could not be read\n{error}",
+  "@pageUnreadable": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "endOfBook": "End",
+  "startOfBook": "Start",
+  "goToPage": "Go to page",
+  "pageRange": "1 to {count}",
+  "@pageRange": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "go": "Go",
+  "prevPage": "‹ Page",
+  "nextPage": "Page ›",
+  "page": "Page",
+  "pageOf": "Page {page} / {count}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "modePage": "Mode: page",
+  "modePanels": "Mode: panels",
+  "overview": "Overview",
+  "detectAgain": "Detect again",
+  "wholePageHere": "Whole page here",
+  "refreshScreen": "Refresh",
+  "close": "Close",
+  "overviewHint": "Page {page} / {count} · {panels} panels · tap a panel",
+  "@overviewHint": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "panels": {
+        "type": "int"
+      }
+    }
+  },
+  "settingValue": "{label}: {value}",
+  "@settingValue": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionReading": "Reading",
+  "language": "Language",
+  "languageAuto": "Phone",
+  "readingDirection": "Reading direction",
+  "leftToRight": "Left → right",
+  "manga": "Manga",
+  "orientation": "Orientation",
+  "orientationAuto": "Auto",
+  "portrait": "Portrait",
+  "landscape": "Landscape",
+  "pairInLandscape": "Landscape: 2 panels side by side",
+  "smartPairing": "… except wide panels (smart pairing)",
+  "hideNeighbors": "Hide parts of neighbouring panels",
+  "pagePreview": "Show the whole page before its panels",
+  "showProgress": "Show progress",
+  "tapInvert": "Swap tap zones",
+  "volumeKeys": "Turn pages with volume keys",
+  "volumeInvert": "Swap volume keys",
+  "sectionEink": "Colour e-ink screen",
+  "saturation": "Saturation",
+  "contrast": "Contrast",
+  "lighten": "Midtone lightening",
+  "blackBackground": "Black background around panels",
+  "flash": "Anti-ghosting flash",
+  "flashNever": "never",
+  "flashEvery": "every {count} screens",
+  "@flashEvery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "flashColor": "Flash colour",
+  "white": "White",
+  "black": "Black",
+  "einkHint": "Saturation 0 % = black and white. On Kaleido, 140–180 % makes flat colours readable again. Use 100 % / 100 % / 0 on a regular screen. A black flash clears ghosting better, a white one is easier on the eyes.",
+  "sectionDetection": "Panel detection",
+  "tolerance": "Gutter colour tolerance",
+  "minPanel": "Minimum panel size",
+  "percentOfPage": "{value} % of the page",
+  "@percentOfPage": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "margin": "Margin around panels",
+  "sharedBorders": "Split panels sharing a black border",
+  "detectionHint": "Raise the tolerance if scanned paper is yellowed or noisy; lower it if pale skies leak into the gutter.",
+  "clearCache": "Clear cache",
+  "defaults": "Default values",
+  "cacheCleared": "Pages forced to whole forgotten; CBR archives will be extracted again.",
+  "resetQuestion": "Restore the default settings?",
+  "no": "No",
+  "yes": "Yes",
+  "sectionHelp": "Help",
+  "helpText": "Tap on the right, swipe left or volume down: next screen. Tap on the left: previous. Tap in the middle: menu. Long press: page overview, tap a panel to jump to it. A badly split page: menu › “Whole page here”. Long press on a book on the home screen: delete it.",
+  "errCannotOpen": "Could not open the file",
+  "errEmptyFile": "Empty or unreadable file",
+  "errSevenZip": "CB7 (7-Zip) files are not supported: repack as CBZ",
+  "errUnknownFormat": "Unknown format (PDF, CBZ, CBR, EPUB, images)",
+  "errImage": "Unreadable image",
+  "errPdf": "Unreadable or password-protected PDF",
+  "errPdfPage": "Unreadable PDF page",
+  "errZip": "Unreadable ZIP archive",
+  "errNoImagesInArchive": "No images in the archive",
+  "errNoImagesInFolder": "No images in this folder",
+  "errRarEncrypted": "Encrypted RAR archive: not supported",
+  "errRar": "Unreadable RAR archive",
+  "errRender": "Could not render the page",
+  "errWithDetail": "{message} ({detail})",
+  "@errWithDetail": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
+}

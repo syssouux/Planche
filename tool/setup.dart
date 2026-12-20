@@ -56,18 +56,20 @@ void _ios() {
   // dossier Documents visible dans l'app Fichiers (pour y déposer des BD)
   key('UIFileSharingEnabled', '<true/>');
   key('LSSupportsOpeningDocumentsInPlace', '<true/>');
+  // langues de l'interface : sans cette liste, iOS ne donne pas le français à l'appli
+  key('CFBundleLocalizations', '<array>\n\t\t<string>en</string>\n\t\t<string>fr</string>\n\t</array>');
   if (add.isNotEmpty) {
     final end = s.lastIndexOf('</dict>');
     if (end < 0) {
       _warn('Info.plist : structure inattendue, ajoutez UIFileSharingEnabled et '
-          'LSSupportsOpeningDocumentsInPlace (booléens à YES) à la main.');
+          'LSSupportsOpeningDocumentsInPlace (booléens à YES) et CFBundleLocalizations (en, fr) à la main.');
     } else {
       s = s.substring(0, end) + add.toString() + s.substring(end);
       plist.writeAsStringSync(s);
-      stdout.writeln('ios/Runner/Info.plist : partage de fichiers activé');
+      stdout.writeln('ios/Runner/Info.plist : partage de fichiers et langues activés');
     }
   } else {
-    stdout.writeln('ios/Runner/Info.plist : partage de fichiers déjà activé');
+    stdout.writeln('ios/Runner/Info.plist : partage de fichiers et langues déjà activés');
   }
   final nameRe = RegExp(r'(<key>CFBundle(?:Display)?Name</key>\s*<string>)([^<]*)(</string>)');
   final cur = plist.readAsStringSync();

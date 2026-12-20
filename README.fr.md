@@ -5,7 +5,7 @@
 Lit un PDF, CBZ, CBR, EPUB d'images, une image ou un dossier d'images, détecte les cases de
 chaque planche, puis les affiche une par une en portrait et deux par deux en paysage.
 L'interface est en noir sur blanc, sans aucune animation, avec un renfort des couleurs pour les
-écrans e-ink couleur (Kaleido).
+écrans e-ink couleur (Kaleido). Elle est en français ou en anglais (voir [Langue](#langue)).
 
 Prérequis : Flutter 3.38 ou plus récent (Dart 3.10). Pour iOS : Xcode, CocoaPods, et iOS 14
 minimum.
@@ -86,6 +86,14 @@ s'était arrêté.
   plutôt que d'être affichée deux fois plus petite.
 - **Page entière avant ses cases**.
 
+## Langue
+
+L'interface suit la langue du téléphone : français si le téléphone est en français, anglais
+sinon. Réglages › Lecture › Langue force l'une ou l'autre. Les textes sont dans
+`lib/l10n/app_fr.arb` et `lib/l10n/app_en.arb` ; les classes Dart en sont générées par
+`flutter pub get` (`flutter gen-l10n`). Pour ajouter une langue, copiez `app_en.arb` en
+`app_<code>.arb`, traduisez-le, et ajoutez le choix au réglage Langue.
+
 ## Détection des cases (`lib/panels/panel_detector.dart`)
 
 Le détecteur est en Dart pur et tourne dans un isolate, sur une copie de la page réduite à 800 px
@@ -146,7 +154,8 @@ l'appli fonctionne sans.
 
 ```
 lib/
-  main.dart               thème e-ink, démarrage
+  main.dart               thème e-ink, langue, démarrage
+  l10n/                   textes de l'interface (anglais, français)
   app/                    réglages, bibliothèque (import, liste, suppression), widgets
   book/                   sources de pages : PDF, ZIP, RAR, images ; lecteur ZIP ; tri naturel
   panels/                 détection des cases, découpage en écrans (1 ou 2 cases)
@@ -155,4 +164,11 @@ lib/
 packages/cbr/             plugin d'extraction RAR (Java + Swift)
 test/                     tests unitaires (flutter test)
 tool/setup.dart           ajustement des dossiers android/ et ios/ générés
+tool/icone/               générateur d'icônes et SVG de référence
 ```
+
+## Licence
+
+[MIT](LICENSE). Le plugin RAR s'appuie sur junrar (Android) et UnrarKit (iOS), qui contiennent du
+code sous licence UnRAR : elle autorise l'extraction d'archives RAR, mais pas l'usage de ce code
+pour refaire un compresseur RAR.

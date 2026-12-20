@@ -13,13 +13,32 @@ import 'package:pdfx/pdfx.dart' as pdf;
 import 'natural.dart';
 import 'zip.dart';
 
-/// Erreur affichable telle quelle.
+/// Erreurs de lecture d'un livre ; le texte affiché est traduit par l'interface (l10n.dart).
+enum BookError {
+  cannotOpen,
+  emptyFile,
+  sevenZip,
+  unknownFormat,
+  image,
+  pdf,
+  pdfPage,
+  zip,
+  noImagesInArchive,
+  noImagesInFolder,
+  rarEncrypted,
+  rar,
+  render,
+}
+
 class BookException implements Exception {
-  final String message;
-  const BookException(this.message);
+  final BookError code;
+
+  /// détail technique (message de la bibliothèque sous-jacente), non traduit
+  final String? detail;
+  const BookException(this.code, [this.detail]);
 
   @override
-  String toString() => message;
+  String toString() => detail == null ? code.name : '${code.name}: $detail';
 }
 
 abstract class Book {
@@ -48,18 +67,18 @@ class Books {
         await raf.close();
       }
     } on FileSystemException {
-      throw const BookException('Impossible d\'ouvrir le fichier');
+      throw const BookException(BookError.cannotOpen);
     }
-    if (head.length < 4) throw const BookException('Fichier vide ou illisible');
+    if (head.length < 4) throw const BookException(BookError.emptyFile);
     final kind = sniff(head);
     if (kind == BookKind.pdf) return PdfBook.open(path);
     if (kind == BookKind.zip) return ZipBook.open(path);
     if (kind == BookKind.rar) return RarBook.open(path, cacheDir);
     if (kind == BookKind.image) return ImageListBook([path]);
     if (kind == BookKind.sevenZip) {
-      throw const BookException('Les CB7 (7-Zip) ne sont pas pris en charge : recompressez en CBZ');
+      throw const BookException(BookError.sevenZip);
     }
-    throw const BookException('Format non reconnu (PDF, CBZ, CBR, EPUB, images)');
+    throw const BookException(BookError.unknownFormat);
   }
 
   static BookKind sniff(Uint8List h) {
@@ -95,7 +114,7 @@ class ImageDecode {
     try {
       desc = await ui.ImageDescriptor.encoded(buffer);
       final w = desc.width, h = desc.height;
-      if (w <= 0 || h <= 0) throw const BookException('Image illisible');
+      if (w <= 0 || h <= 0) throw const BookException(BookError.image);
       final s = math.min(maxSide / w, maxSide / h);
       int? tw, th;
       if (s < 1) {
@@ -108,7 +127,7 @@ class ImageDecode {
     } on BookException {
       rethrow;
     } catch (e) {
-      throw BookException('Image illisible ($e)');
+      throw BookException(BookError.image, '$e');
     } finally {
       codec?.dispose();
       desc?.dispose();
@@ -129,7 +148,7 @@ class PdfBook implements Book {
     try {
       return PdfBook._(await pdf.PdfDocument.openFile(path));
     } catch (e) {
-      throw BookException('PDF illisible ou protégé par mot de passe ($e)');
+      throw BookException(BookError.pdf, '$e');
     }
   }
 
@@ -156,7 +175,7 @@ class PdfBook implements Book {
         backgroundColor: '#FFFFFF',
         quality: 95,
       );
-      if (img == null) throw const BookException('Page PDF illisible');
+      if (img == null) throw const BookException(BookError.pdfPage);
       bytes = img.bytes;
     } finally {
       await page.close();
@@ -181,11 +200,11 @@ class ZipBook implements Book {
     try {
       all = await _entries(path);
     } catch (e) {
-      throw BookException('Archive ZIP illisible ($e)');
+      throw BookException(BookError.zip, '$e');
     }
     final images = all.where((e) => !e.isDirectory && isImageName(e.name)).toList()
       ..sort((a, b) => naturalCompare(a.name, b.name));
-    if (images.isEmpty) throw const BookException('Aucune image dans l\'archive');
+    if (images.isEmpty) throw const BookException(BookError.noImagesInArchive);
     return ZipBook._(path, images);
   }
 
@@ -215,7 +234,7 @@ class ImageListBook implements Book {
 
   static Future<ImageListBook> fromDirectory(Directory dir) async {
     final found = await listImages(dir);
-    if (found.isEmpty) throw const BookException('Aucune image dans ce dossier');
+    if (found.isEmpty) throw const BookException(BookError.noImagesInFolder);
     return ImageListBook(found);
   }
 
@@ -269,9 +288,9 @@ class RarBook {
       try {
         await Cbr.extractImages(path, dir.path);
       } on CbrException catch (e) {
-        throw BookException(e.code == 'encrypted'
-            ? 'Archive RAR chiffrée : non prise en charge'
-            : 'Archive RAR illisible (${e.message})');
+        throw e.code == 'encrypted'
+            ? const BookException(BookError.rarEncrypted)
+            : BookException(BookError.rar, e.message);
       }
       await done.writeAsString('ok');
     }
