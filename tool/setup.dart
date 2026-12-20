@@ -4,6 +4,9 @@
 
 import 'dart:io';
 
+/// Nom affiché de l'appli (Android et iOS).
+const appName = 'Planche';
+
 var _problems = 0;
 
 void main() {
@@ -32,9 +35,9 @@ void _android() {
 
   final manifest = File('android/app/src/main/AndroidManifest.xml');
   if (manifest.existsSync()) {
-    _patch(manifest, 'nom « Vignettes »', [
-      _Rule(RegExp(r'android:label="[^"]*"'), 'android:label="Vignettes"'),
-    ], done: RegExp(r'android:label="Vignettes"'));
+    _patch(manifest, 'nom « $appName »', [
+      _Rule(RegExp(r'android:label="(?!' + appName + r'")[^"]*"'), 'android:label="$appName"'),
+    ], done: RegExp('android:label="$appName"'));
   }
 }
 
@@ -60,12 +63,22 @@ void _ios() {
           'LSSupportsOpeningDocumentsInPlace (booléens à YES) à la main.');
     } else {
       s = s.substring(0, end) + add.toString() + s.substring(end);
-      s = s.replaceFirst(RegExp(r'<string>vignettes</string>'), '<string>Vignettes</string>');
       plist.writeAsStringSync(s);
       stdout.writeln('ios/Runner/Info.plist : partage de fichiers activé');
     }
   } else {
-    stdout.writeln('ios/Runner/Info.plist : déjà à jour');
+    stdout.writeln('ios/Runner/Info.plist : partage de fichiers déjà activé');
+  }
+  final nameRe = RegExp(r'(<key>CFBundle(?:Display)?Name</key>\s*<string>)([^<]*)(</string>)');
+  final cur = plist.readAsStringSync();
+  final renamed = cur.replaceAllMapped(nameRe, (m) => '${m[1]}$appName${m[3]}');
+  if (renamed != cur) {
+    plist.writeAsStringSync(renamed);
+    stdout.writeln('ios/Runner/Info.plist : nom « $appName »');
+  } else if (nameRe.hasMatch(cur)) {
+    stdout.writeln('ios/Runner/Info.plist : déjà à jour (nom « $appName »)');
+  } else {
+    _warn('Info.plist : CFBundleDisplayName introuvable, nommez l\'appli « $appName » dans Xcode.');
   }
 
   // file_picker 13 demande iOS 14

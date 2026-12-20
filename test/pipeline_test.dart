@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vignettes/panels/panel_detector.dart';
-import 'package:vignettes/reader/page_pipeline.dart';
+import 'package:planche/panels/panel_detector.dart';
+import 'package:planche/reader/page_pipeline.dart';
 
 import 'pages.dart';
 

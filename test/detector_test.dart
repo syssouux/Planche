@@ -3,8 +3,8 @@
 // (Kotlin) du même algorithme : si ces tests passent, le portage Dart est fidèle.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vignettes/panels/panel_detector.dart';
-import 'package:vignettes/panels/steps.dart';
+import 'package:planche/panels/panel_detector.dart';
+import 'package:planche/panels/steps.dart';
 
 import 'pages.dart';
 

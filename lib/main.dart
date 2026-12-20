@@ -9,15 +9,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Prefs.init();
   await Library.init();
-  runApp(const VignettesApp());
+  runApp(const PlancheApp());
 }
 
-class VignettesApp extends StatelessWidget {
-  const VignettesApp({super.key});
+class PlancheApp extends StatelessWidget {
+  const PlancheApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Vignettes',
+        title: 'Planche',
         debugShowCheckedModeBanner: false,
         themeAnimationDuration: Duration.zero,
         theme: einkTheme(),

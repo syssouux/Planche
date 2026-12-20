@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vignettes/book/natural.dart';
-import 'package:vignettes/book/zip.dart';
+import 'package:planche/book/natural.dart';
+import 'package:planche/book/zip.dart';
 
 /// Écrit une archive ZIP minimale (entrées stockées ou deflate, CRC non vérifié par le lecteur).
 Uint8List buildZip(Map<String, List<int>> files, {required bool deflate}) {
@@ -64,7 +64,7 @@ Uint8List buildZip(Map<String, List<int>> files, {required bool deflate}) {
 
 void main() {
   late Directory tmp;
-  setUp(() => tmp = Directory.systemTemp.createTempSync('vignettes_zip'));
+  setUp(() => tmp = Directory.systemTemp.createTempSync('planche_zip'));
   tearDown(() => tmp.deleteSync(recursive: true));
 
   for (final deflate in [false, true]) {

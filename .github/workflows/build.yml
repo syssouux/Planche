@@ -1,5 +1,5 @@
 # Compile l'appli sur GitHub.
-#  - Android (à chaque push, et à la demande) : tests + APK, dans l'artefact « Vignettes-apk ».
+#  - Android (à chaque push, et à la demande) : tests + APK, dans l'artefact « Planche-apk ».
 #  - iOS (seulement à la demande : Actions › Build › Run workflow) : vérifie que l'appli compile,
 #    sans signature. Les machines macOS coûtent 10 fois plus de minutes sur un dépôt privé.
 name: Build
@@ -23,7 +23,7 @@ jobs:
           cache: true
       - name: Dossiers de plateforme
         run: |
-          [ -d android ] || flutter create --platforms=android,ios --org app.vignettes --project-name vignettes .
+          [ -d android ] || flutter create --platforms=android,ios --org app.vignettes --project-name planche .
           dart run tool/setup.dart
       - name: Tests
         run: flutter test
@@ -31,7 +31,7 @@ jobs:
         run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: Vignettes-apk
+          name: Planche-apk
           path: build/app/outputs/flutter-apk/app-release.apk
 
   ios:
@@ -45,7 +45,7 @@ jobs:
           cache: true
       - name: Dossiers de plateforme
         run: |
-          [ -d ios ] || flutter create --platforms=android,ios --org app.vignettes --project-name vignettes .
+          [ -d ios ] || flutter create --platforms=android,ios --org app.vignettes --project-name planche .
           dart run tool/setup.dart
       - name: Compilation iOS (sans signature)
         run: flutter build ios --release --no-codesign

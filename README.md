@@ -1,4 +1,4 @@
-# Vignettes (Flutter) — lecteur de BD case par case, Android et iOS
+# Planche — lecteur de BD case par case, Android et iOS (Flutter)
 
 Lit un PDF, CBZ, CBR, EPUB d'images, une image ou un dossier d'images, détecte les cases de
 chaque planche, puis les affiche une par une en portrait et deux par deux en paysage.
@@ -14,16 +14,17 @@ Le dépôt ne contient que le code (lib/, test/, le plugin local packages/cbr/).
 dossiers android/ et ios/, puis un petit script les ajuste :
 
 ```
-cd vignettes
-flutter create --platforms=android,ios --org app.vignettes --project-name vignettes .
+cd planche
+flutter create --platforms=android,ios --org app.vignettes --project-name planche .
 dart run tool/setup.dart
 flutter test          # vérifie la détection des cases, le lecteur ZIP, le traitement d'image
 flutter run           # sur le téléphone branché
 ```
 
-`flutter create` n'écrase aucun fichier existant. `tool/setup.dart` fait trois réglages :
+`flutter create` n'écrase aucun fichier existant. Les dossiers android/ et ios/ sont déjà dans le dépôt
+(générés avec Flutter 3.50.3) : cette étape ne sert que si vous les supprimez. `tool/setup.dart` fait trois réglages :
 
-- **Android** : `minSdk = 26` (la bibliothèque RAR en a besoin) et le nom « Vignettes ».
+- **Android** : `minSdk = 26` (la bibliothèque RAR en a besoin) et le nom « Planche ».
 - **iOS** : il ajoute `UIFileSharingEnabled` et `LSSupportsOpeningDocumentsInPlace` dans
   Info.plist (la bibliothèque apparaît alors dans l'app Fichiers). Il passe aussi la cible à
   iOS 14, que file_picker exige.
@@ -35,7 +36,7 @@ installable directement) et `flutter build ipa` (il faut un compte Apple pour si
 
 **Sans rien installer** : poussez le dossier sur GitHub. À chaque push, le workflow
 `.github/workflows/build.yml` lance les tests et compile l'APK (onglet *Actions*, artefact
-`Vignettes-apk`). La vérification iOS se lance à la main (*Actions › Build › Run workflow*) :
+`Planche-apk`). La vérification iOS se lance à la main (*Actions › Build › Run workflow*) :
 sur un dépôt privé, les machines macOS décomptent dix fois plus de minutes.
 
 ## Utilisation
@@ -45,7 +46,7 @@ qui en fait un livre). On peut aussi les copier directement dans le dossier de l
 
 - **Android** : `Android/data/app.vignettes.vignettes/files/BD`, accessible en USB depuis un
   ordinateur. Ce dossier est effacé si on désinstalle l'appli.
-- **iOS** : dans l'app Fichiers, Sur mon iPhone › Vignettes. On peut y glisser des fichiers ou
+- **iOS** : dans l'app Fichiers, Sur mon iPhone › Planche. On peut y glisser des fichiers ou
   des dossiers d'images.
 
 Un appui long sur un livre de l'accueil le supprime.

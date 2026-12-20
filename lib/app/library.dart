@@ -28,7 +28,7 @@ class LibraryItem {
 
 /// Bibliothèque = un dossier de l'appli.
 ///  - Android : Android/data/<appli>/files/BD (accessible en USB depuis un ordinateur) ;
-///  - iOS : le dossier Documents, visible dans l'app Fichiers › Sur mon iPhone › Vignettes.
+///  - iOS : le dossier Documents, visible dans l'app Fichiers › Sur mon iPhone › Planche.
 /// On y importe des fichiers avec le sélecteur, ou on y dépose directement des BD.
 class Library {
   Library._(this.dir, this.cacheDir, this.supportDir);
@@ -54,7 +54,7 @@ class Library {
   }
 
   String get locationHint => Platform.isIOS
-      ? 'App Fichiers › Sur mon iPhone › Vignettes'
+      ? 'App Fichiers › Sur mon iPhone › Planche'
       : dir.path.replaceFirst(RegExp(r'^/storage/emulated/0/'), '');
 
   Future<List<LibraryItem>> list() async {

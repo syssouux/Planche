@@ -1,6 +1,6 @@
 // Remplace le test généré par « flutter create » (qui vise une appli d'exemple).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vignettes/book/book.dart';
+import 'package:planche/book/book.dart';
 import 'dart:typed_data';
 
 void main() {
