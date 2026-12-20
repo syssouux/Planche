@@ -39,6 +39,10 @@ installable directement) et `flutter build ipa` (il faut un compte Apple pour si
 `Planche-apk`). La vérification iOS se lance à la main (*Actions › Build › Run workflow*) :
 sur un dépôt privé, les machines macOS décomptent dix fois plus de minutes.
 
+**Icône** : `tool/icone/icone.py` (Python, avec `rsvg-convert` et ImageMagick) dessine l'icône et
+en produit toutes les tailles Android (adaptative et monochrome) et iOS. Le dessin de référence est
+`tool/icone/planche.svg`.
+
 ## Utilisation
 
 **Bibliothèque** : on importe ses livres avec « Importer un fichier » (ou « Importer des images »,
