@@ -1,156 +1,157 @@
-# Planche — lecteur de BD case par case, Android et iOS (Flutter)
+# Planche — panel-by-panel comic reader for Android and iOS (Flutter)
 
-Lit un PDF, CBZ, CBR, EPUB d'images, une image ou un dossier d'images, détecte les cases de
-chaque planche, puis les affiche une par une en portrait et deux par deux en paysage.
-L'interface est en noir sur blanc, sans aucune animation, avec un renfort des couleurs pour les
-écrans e-ink couleur (Kaleido).
+*[Français](README.fr.md)*
 
-Prérequis : Flutter 3.38 ou plus récent (Dart 3.10). Pour iOS : Xcode, CocoaPods, et iOS 14
-minimum.
+Planche opens a PDF, CBZ, CBR, image-based EPUB, single image or folder of images, detects the
+panels on each page, and shows them one at a time in portrait and two at a time in landscape. The
+interface is black on white with no animations at all, and boosts colours for colour e-ink screens
+(Kaleido). The app's interface is in French.
 
-## Mise en route
+Requirements: Flutter 3.38 or newer (Dart 3.10). For iOS: Xcode, CocoaPods and iOS 14 or later.
 
-Le dépôt ne contient que le code (lib/, test/, le plugin local packages/cbr/). On génère les
-dossiers android/ et ios/, puis un petit script les ajuste :
+## Getting started
+
+The android/ and ios/ folders are in the repository (generated with Flutter 3.50.3):
 
 ```
 cd planche
-flutter create --platforms=android,ios --org app.vignettes --project-name planche .
-dart run tool/setup.dart
-flutter test          # vérifie la détection des cases, le lecteur ZIP, le traitement d'image
-flutter run           # sur le téléphone branché
+flutter test          # checks panel detection, the ZIP reader and image processing
+flutter run           # on the connected phone
 ```
 
-`flutter create` n'écrase aucun fichier existant. Les dossiers android/ et ios/ sont déjà dans le dépôt
-(générés avec Flutter 3.50.3) : cette étape ne sert que si vous les supprimez. `tool/setup.dart` fait trois réglages :
+To regenerate them (after deleting them, or with another Flutter version), run
+`flutter create --platforms=android,ios --org app.vignettes --project-name planche .` and then
+`dart run tool/setup.dart`. `flutter create` does not overwrite existing files.
+`tool/setup.dart` makes three adjustments:
 
-- **Android** : `minSdk = 26` (la bibliothèque RAR en a besoin) et le nom « Planche ».
-- **iOS** : il ajoute `UIFileSharingEnabled` et `LSSupportsOpeningDocumentsInPlace` dans
-  Info.plist (la bibliothèque apparaît alors dans l'app Fichiers). Il passe aussi la cible à
-  iOS 14, que file_picker exige.
+- **Android**: `minSdk = 26` (needed by the RAR library) and the display name "Planche".
+- **iOS**: adds `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` to Info.plist, so
+  the library shows up in the Files app, and sets the deployment target to iOS 14, which
+  file_picker requires.
 
-Le script signale ce qu'il n'a pas pu faire, et on le fait alors à la main.
+The script reports anything it could not do, which then has to be done by hand.
 
-Pour les versions finales : `flutter build apk --release` (APK signée avec la clé de debug,
-installable directement) et `flutter build ipa` (il faut un compte Apple pour signer).
+Release builds: `flutter build apk --release` (APK signed with the debug key, installable
+directly) and `flutter build ipa` (signing needs an Apple developer account).
 
-**Sans rien installer** : poussez le dossier sur GitHub. À chaque push, le workflow
-`.github/workflows/build.yml` lance les tests et compile l'APK (onglet *Actions*, artefact
-`Planche-apk`). La vérification iOS se lance à la main (*Actions › Build › Run workflow*) :
-sur un dépôt privé, les machines macOS décomptent dix fois plus de minutes.
+**Without installing anything**: on every push, the `.github/workflows/build.yml` workflow runs
+the tests and builds the APK (*Actions* tab, `Planche-apk` artifact). The iOS check is started by
+hand (*Actions › Build › Run workflow*), because macOS runners use up ten times more minutes on a
+private repository.
 
-**Icône** : `tool/icone/icone.py` (Python, avec `rsvg-convert` et ImageMagick) dessine l'icône et
-en produit toutes les tailles Android (adaptative et monochrome) et iOS. Le dessin de référence est
+**Icon**: `tool/icone/icone.py` (Python, with `rsvg-convert` and ImageMagick) draws the icon and
+renders every Android (adaptive and monochrome) and iOS size. The reference drawing is
 `tool/icone/planche.svg`.
 
-## Utilisation
+## Using the app
 
-**Bibliothèque** : on importe ses livres avec « Importer un fichier » (ou « Importer des images »,
-qui en fait un livre). On peut aussi les copier directement dans le dossier de l'appli :
+**Library**: books are imported with "Importer un fichier" (import a file) or "Importer des
+images" (import images, which become one book). They can also be copied straight into the app's
+folder:
 
-- **Android** : `Android/data/app.vignettes.vignettes/files/BD`, accessible en USB depuis un
-  ordinateur. Ce dossier est effacé si on désinstalle l'appli.
-- **iOS** : dans l'app Fichiers, Sur mon iPhone › Planche. On peut y glisser des fichiers ou
-  des dossiers d'images.
+- **Android**: `Android/data/app.vignettes.vignettes/files/BD`, reachable over USB from a
+  computer. This folder is deleted when the app is uninstalled.
+- **iOS**: in the Files app, On My iPhone › Planche. Files or folders of images can be dropped
+  there.
 
-Un appui long sur un livre de l'accueil le supprime.
+A long press on a book on the home screen deletes it.
 
-| Geste | Action |
+| Gesture | Action |
 |---|---|
-| tap à droite, balayage vers la gauche, volume bas (Android) | écran suivant |
-| tap à gauche, balayage vers la droite, volume haut (Android) | écran précédent |
-| tap au centre | menu : page, mode page/cases, vue d'ensemble, page entière, réglages, rafraîchir |
-| appui long | vue d'ensemble de la page avec ses cases numérotées ; toucher une case pour y aller |
+| tap on the right, swipe left, volume down (Android) | next screen |
+| tap on the left, swipe right, volume up (Android) | previous screen |
+| tap in the middle | menu: page, page/panel mode, page overview, whole page, settings, refresh |
+| long press | page overview with numbered panels; tap a panel to jump to it |
 
-En manga (réglage « Manga »), les zones de tap, les balayages et l'ordre des cases s'inversent.
-En paysage, la première case d'une paire est alors à droite.
+In manga mode ("Manga" setting), tap zones, swipes and panel order are reversed, and in landscape
+the first panel of a pair is on the right.
 
-Les morceaux des cases voisines qui dépassent dans le cadre d'une case (gouttière oblique, cases
-jointives, bulle qui déborde) sont recouverts de la couleur de la gouttière. On peut désactiver ce
-masquage dans les réglages.
+Parts of neighbouring panels that show inside a panel's frame (slanted gutter, panels sharing a
+border, a balloon that spills over) are covered with the gutter colour. This masking can be
+turned off in the settings.
 
-Si une page est mal découpée : menu › « Page entière ici ». Le choix est mémorisé pour cette page
-et on revient en arrière avec « Re-détecter ». L'appli reprend à la page et à la case où l'on
-s'était arrêté.
+If a page is split badly: menu › "Page entière ici" (whole page here). The choice is remembered
+for that page and undone with "Re-détecter" (detect again). The app reopens a book at the page
+and panel where reading stopped.
 
-## Réglages pour l'encre couleur
+## Settings for colour e-ink
 
-- **Saturation** (150 % par défaut), **contraste**, **éclaircissement des tons moyens** : sur
-  Kaleido, les couleurs sortent ternes et sombres, et 140 à 180 % de saturation rendent les aplats
-  lisibles. Sur un écran classique, mettez 100 %, 100 % et 0.
-- **Flash anti-rémanence** : un bref écran blanc (ou noir, au choix) tous les N écrans (0 = jamais) ;
-  « Rafraîchir » dans le menu le déclenche à la demande. Le noir nettoie mieux la rémanence, le
-  blanc est plus doux.
-- **Paysage : 2 cases côte à côte**, avec l'appairage intelligent : une case large reste seule
-  plutôt que d'être affichée deux fois plus petite.
-- **Page entière avant ses cases**.
+- **Saturation** (150 % by default), **contrast** and **midtone lightening**: on Kaleido, colours
+  come out dull and dark, and 140–180 % saturation makes flat colours readable. On a regular
+  screen, use 100 %, 100 % and 0.
+- **Anti-ghosting flash**: a brief white (or black) screen every N screens (0 = never); "Rafraîchir"
+  (refresh) in the menu triggers it on demand. Black clears ghosting better, white is easier on
+  the eyes.
+- **Landscape: two panels side by side**, with smart pairing: a wide panel stays alone rather than
+  being shown at half size.
+- **Whole page before its panels**.
 
-## Détection des cases (`lib/panels/panel_detector.dart`)
+## Panel detection (`lib/panels/panel_detector.dart`)
 
-Le détecteur est en Dart pur et tourne dans un isolate, sur une copie de la page réduite à 800 px
-de grand côté :
+The detector is pure Dart and runs in an isolate, on a copy of the page scaled down to 800 px on
+its long side:
 
-1. La couleur de gouttière est la couleur dominante du pourtour de la page, ce qui gère le papier
-   jauni et le fond noir.
-2. Les pixels loin de cette couleur forment le masque de « contenu ».
-3. Un remplissage part des bords. Tout ce qu'il n'atteint pas est dans une case, ce qui bouche les
-   ciels blancs des cases encadrées.
-4. Les composantes connexes de ce masque sont les cases candidates.
-5. Chaque candidate est redécoupée par coupes X/Y. Une bulle à cheval sur une gouttière soude deux
-   cases, mais laisse une bande peu remplie où l'on coupe.
-6. Les cases jointives sans gouttière sont séparées sur leur filet noir commun.
-7. Pour les cases sans cadre, les morceaux proches (texte et dessin) sont regroupés.
-8. Les petits morceaux sont rattachés à la case voisine et les chevauchements fusionnés. L'ordre de
-   lecture s'obtient par coupes récursives : bandes, puis colonnes, inversées en manga.
-9. Chaque pixel est attribué à une case. Dans le cadre d'une case, les pixels des autres cases
-   (plus 1 px) forment un masque, peint à l'affichage dans la couleur de la gouttière.
+1. The gutter colour is the dominant colour around the edge of the page, which handles yellowed
+   paper and black backgrounds.
+2. Pixels far from that colour form the "content" mask.
+3. A flood fill starts from the edges. Everything it cannot reach is inside a panel, which fills
+   in the white skies of framed panels.
+4. The connected components of that mask are the candidate panels.
+5. Each candidate is split again with X/Y cuts. A balloon straddling a gutter fuses two panels,
+   but leaves a sparsely filled band where the cut goes.
+6. Panels that share a border with no gutter are split along their common black line.
+7. For unframed panels, nearby pieces (text and drawing) are grouped together.
+8. Small pieces are attached to the nearest panel and strong overlaps are merged. Reading order
+   comes from recursive cuts: rows first, then columns, reversed for manga.
+9. Every pixel is assigned to a panel. Inside a panel's frame, the pixels of other panels (plus
+   1 px) form a mask that is painted in the gutter colour at display time.
 
-Les cases sont recalculées à chaque chargement de page (quelques dizaines de millisecondes, dans un
-isolate). Seules les pages forcées « en entier » sont mémorisées.
-`flutter test` lance le détecteur sur des planches synthétiques. Les attendus viennent de
-l'implémentation Kotlin du même algorithme, testée par ailleurs sur 14 planches réelles et
-synthétiques.
+Panels are recomputed every time a page loads (a few tens of milliseconds, in an isolate). Only
+pages forced to "whole page" are stored.
+`flutter test` runs the detector on synthetic pages. The expected results come from the Kotlin
+implementation of the same algorithm, which was also tested on 14 real and synthetic pages.
 
-Limites connues :
+Known limitations:
 
-- une gouttière oblique donne une case rectangulaire, où l'on voit un bout de la case voisine ;
-- les doubles pages et les dessins pleine page sont affichés en entier ;
-- des cases qui se chevauchent sans gouttière nette peuvent être fusionnées.
+- a slanted gutter gives a rectangular frame: the neighbouring panel's part is masked, but the
+  frame is wider than the panel;
+- double-page spreads and full-page drawings are shown whole;
+- panels that overlap without a clear gutter may be merged.
 
 ## Formats
 
-| Format | Lecture |
+| Format | Reading |
 |---|---|
-| PDF | `pdfx` (PdfRenderer sur Android, PDFKit sur iOS) ; pas de PDF à mot de passe |
-| CBZ / ZIP / EPUB d'images | lecteur ZIP intégré (stocké et deflate, ZIP64) ; pages triées par nom, en tri naturel (2 < 10) |
-| CBR / RAR (RAR4 et RAR5) | plugin local `packages/cbr` : junrar 8 sur Android, UnrarKit sur iOS. L'archive est extraite une fois dans le cache à la première ouverture ; pas de RAR chiffré |
-| dossier d'images | sous-dossiers compris |
-| CB7 (7-Zip) | non pris en charge : recompressez en CBZ |
+| PDF | `pdfx` (PdfRenderer on Android, PDFKit on iOS); no password-protected PDFs |
+| CBZ / ZIP / image EPUB | built-in ZIP reader (stored and deflate, ZIP64); pages sorted by name in natural order (2 < 10) |
+| CBR / RAR (RAR4 and RAR5) | local plugin `packages/cbr`: junrar 8 on Android, UnrarKit on iOS. The archive is extracted once into the cache on first opening; no encrypted RAR |
+| folder of images | subfolders included |
+| CB7 (7-Zip) | not supported: repack as CBZ |
 
-Le format est reconnu par le contenu du fichier, pas par son extension.
+The format is recognised from the file's content, not its extension.
 
-Si le plugin CBR pose problème à la compilation (UnrarKit sur un Xcode récent, par exemple),
-retirez `cbr:` de `pubspec.yaml` et la classe `RarBook` de `lib/book/book.dart`. Le reste de
-l'appli fonctionne sans.
+If the CBR plugin breaks the build (UnrarKit with a recent Xcode, for example), remove `cbr:`
+from `pubspec.yaml` and the `RarBook` class from `lib/book/book.dart`. The rest of the app works
+without it.
 
-## Différences entre Android et iOS
+## Differences between Android and iOS
 
-- Les touches de volume ne tournent les pages que sur Android : iOS ne transmet pas ces touches
-  aux applis.
-- Les deux systèmes acceptent la rotation et le paysage 2 par 2, et l'orientation peut être fixée
-  dans les réglages.
+- Volume keys turn pages on Android only: iOS does not pass those keys to apps.
+- Both support rotation and two-panel landscape, and the orientation can be locked in the
+  settings.
 
-## Arborescence
+## Project layout
 
 ```
 lib/
-  main.dart               thème e-ink, démarrage
-  app/                    réglages, bibliothèque (import, liste, suppression), widgets
-  book/                   sources de pages : PDF, ZIP, RAR, images ; lecteur ZIP ; tri naturel
-  panels/                 détection des cases, découpage en écrans (1 ou 2 cases)
-  reader/                 traitement de page (isolate), cache des pages, écran de lecture
-  screens/                accueil, réglages
-packages/cbr/             plugin d'extraction RAR (Java + Swift)
-test/                     tests unitaires (flutter test)
-tool/setup.dart           ajustement des dossiers android/ et ios/ générés
+  main.dart               e-ink theme, startup
+  app/                    settings, library (import, list, delete), widgets
+  book/                   page sources: PDF, ZIP, RAR, images; ZIP reader; natural sort
+  panels/                 panel detection, splitting into screens (1 or 2 panels)
+  reader/                 page processing (isolate), page cache, reader screen
+  screens/                home, settings
+packages/cbr/             RAR extraction plugin (Java + Swift)
+test/                     unit tests (flutter test)
+tool/setup.dart           adjusts the generated android/ and ios/ folders
+tool/icone/               icon generator and reference SVG
 ```
