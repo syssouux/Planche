@@ -1,0 +1,21 @@
+name: cbr
+description: "Extraction des archives CBR/RAR (RAR4 et RAR5) : junrar sur Android, UnrarKit sur iOS."
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: app.vignettes.cbr
+        pluginClass: CbrPlugin
+      ios:
+        pluginClass: CbrPlugin

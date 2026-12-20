@@ -1,0 +1,4 @@
+# Sans dépendance à flutter_lints : seulement les avertissements du compilateur.
+analyzer:
+  exclude:
+    - build/**

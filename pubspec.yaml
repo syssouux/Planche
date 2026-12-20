@@ -1,0 +1,28 @@
+name: vignettes
+description: "Lecteur de BD case par case, pensé pour les écrans e-ink couleur."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # PDF : moteur natif (PdfRenderer sur Android, PDFKit sur iOS)
+  pdfx: ^2.11.0
+  # sélecteur de fichiers (import)
+  file_picker: ^13.3.2
+  path_provider: ^2.1.5
+  shared_preferences: ^2.5.3
+  # CBR/RAR : plugin local (junrar sur Android, UnrarKit sur iOS)
+  cbr:
+    path: packages/cbr
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
